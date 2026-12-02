@@ -1,9 +1,10 @@
 from rest_framework import serializers
+from config.safety import SafeModelSerializer
 
 from .models import Board, Membership
 
 
-class BoardSerializer(serializers.ModelSerializer):
+class BoardSerializer(SafeModelSerializer):
     # Both come from annotations added in BoardViewSet.get_queryset
     member_count = serializers.IntegerField(read_only=True)
     my_role = serializers.CharField(read_only=True)

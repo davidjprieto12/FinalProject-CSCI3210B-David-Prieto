@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from config.safety import SafeModelSerializer
 from .models import Event, RSVP, Comment, ActivityLog
 from accounts.serializers import UserSerializer
 from boards.models import Board, Membership
@@ -10,7 +11,7 @@ class MemberBoardField(serializers.PrimaryKeyRelatedField):
         return Board.objects.filter(pk__in=Membership.objects.filter(user=user).values("board_id"))
 
 
-class EventSerializer(serializers.ModelSerializer):
+class EventSerializer(SafeModelSerializer):
     going_count = serializers.SerializerMethodField()
     my_rsvp = serializers.SerializerMethodField()
     creator = UserSerializer(source="created_by", read_only=True)
@@ -63,7 +64,7 @@ class TransitionSerializer(serializers.Serializer):
 class RSVPInputSerializer(serializers.Serializer):
     response = serializers.ChoiceField(choices=RSVP.Response.choices)
 
-class CommentSerializer(serializers.ModelSerializer):
+class CommentSerializer(SafeModelSerializer):
     author = UserSerializer(read_only=True)
     edited_at = serializers.DateTimeField(read_only=True)
 

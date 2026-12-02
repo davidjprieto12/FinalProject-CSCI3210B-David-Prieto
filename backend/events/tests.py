@@ -379,3 +379,31 @@ class CommentEditTests(APITestCase):
     def test_blank_edit_is_rejected(self):
         self.client.force_authenticate(self.author)
         self.assertEqual(self.client.patch(self.url, {"body": "  "}, format="json").status_code, 400)
+
+class InputSafetyTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(username="alex", password="testpass123")
+        self.board = make_board(self.user)
+        self.client.force_authenticate(self.user)
+
+    def post_event(self, **fields):
+        return self.client.post("/api/events/", {"board": self.board.pk, **fields}, format="json")
+
+    def test_html_is_stripped_from_event_text(self):
+        response = self.post_event(title="<script>alert(1)</script>Pizza <b>night</b>")
+        self.assertEqual(response.status_code, 201)
+        self.assertNotIn("<", response.data["title"])
+
+    def test_tag_only_title_is_rejected(self):
+        self.assertEqual(self.post_event(title="<b></b>").status_code, 400)
+
+    def test_sql_injection_strings_are_inert(self):
+        self.post_event(title="Pizza")
+        found = self.client.get("/api/events/", {"search": "' OR 1=1 --"})
+        self.assertEqual((found.status_code, found.data), (200, []))
+        self.assertEqual(self.post_event(title="'; DROP TABLE events_event; --").status_code, 201)
+        self.assertEqual(Event.objects.count(), 2)  # table still exists, string stored as text
+
+    def test_api_responses_are_not_cacheable(self):
+        self.assertIn("no-store", self.client.get("/api/boards/")["Cache-Control"])
