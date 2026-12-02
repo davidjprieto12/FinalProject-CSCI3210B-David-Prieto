@@ -141,6 +141,7 @@ REST_FRAMEWORK = {
         "login": "10/min",     # strict scopes for the endpoints attackers target
         "register": "5/hour",
         "join": "10/min",
+        "password": "5/min"
     },
 }
 

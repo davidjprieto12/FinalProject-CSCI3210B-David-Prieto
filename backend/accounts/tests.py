@@ -61,3 +61,47 @@ class ThrottleTests(APITestCase):
             format="json",
         )
         self.assertEqual(blocked.status_code, 429)
+
+class AccountTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            username="alex", password="Maple-River-7421", display_name="Alex"
+        )
+        self.client.force_authenticate(self.user)
+
+    def test_can_edit_name_but_not_role(self):
+        response = self.client.patch(
+            "/api/auth/me/", {"display_name": "Al", "role": "admin"}, format="json"
+        )
+        self.assertEqual((response.status_code, response.data["display_name"]), (200, "Al"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.role, "member")
+
+    def test_username_must_stay_unique(self):
+        User.objects.create_user(username="sam", password="testpass123")
+        response = self.client.patch("/api/auth/me/", {"username": "sam"}, format="json")
+        self.assertEqual(response.status_code, 400)
+
+    def test_change_password_needs_correct_current_password(self):
+        url = "/api/auth/change-password/"
+        bad = self.client.post(
+            url, {"current_password": "wrong", "new_password": "Cedar-Lake-5530"}, format="json"
+        )
+        self.assertEqual(bad.status_code, 400)
+        good = self.client.post(
+            url, {"current_password": "Maple-River-7421", "new_password": "Cedar-Lake-5530"},
+            format="json",
+        )
+        self.assertEqual(good.status_code, 204)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("Cedar-Lake-5530"))
+
+    def test_new_password_must_pass_validators(self):
+        response = self.client.post(
+            "/api/auth/change-password/",
+            {"current_password": "Maple-River-7421", "new_password": "password"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("new_password", response.data)

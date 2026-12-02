@@ -28,3 +28,26 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["id", "username", "display_name", "role"]
+
+class AccountSerializer(SafeModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "username", "display_name", "role"]
+        read_only_fields = ["id", "role"]   # role can never be self-assigned
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(write_only=True, min_length=8)
+
+    def validate_current_password(self, value):
+        if not self.context["request"].user.check_password(value):
+            raise serializers.ValidationError("Current password is incorrect.")
+        return value
+
+    def validate(self, attrs):
+        try:
+            validate_password(attrs["new_password"], self.context["request"].user)
+        except DjangoValidationError as e:
+            raise serializers.ValidationError({"new_password": list(e.messages)})
+        return attrs
