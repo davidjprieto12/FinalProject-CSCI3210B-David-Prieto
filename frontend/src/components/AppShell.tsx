@@ -37,7 +37,7 @@ export function AppShell() {
           {currentId && <Link to={`/boards/${currentId}/settings`}>Settings</Link>}
         </nav>
         <div className="app-shell-account">
-          {user && <span>{`Logged in as ${displayName(user)}`}</span>}
+          {user && <Link to="/account">{`${displayName(user)}`}</Link>}
           <button type="button" onClick={logout}>
             Log out
           </button>

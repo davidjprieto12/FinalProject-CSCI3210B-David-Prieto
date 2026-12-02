@@ -9,6 +9,7 @@ import { BoardsPage } from "./pages/BoardsPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { BoardSettingsPage } from "./pages/BoardSettingsPage";
 import { AppShell } from "./components/AppShell";
+import { AccountPage } from "./pages/AccountPage";
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/boards/:boardId/events/new" element={<NewEventPage />} />
           <Route path="/events/:id" element={<EventDetailPage />} />
           <Route path="/events/:id/edit" element={<EditEventPage />} />
+          <Route path="/account" element={<AccountPage />} />
           </Route>
       </Route>
       <Route path="/events/new" element={<NewEventPage/>} />

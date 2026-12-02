@@ -25,3 +25,13 @@ export interface TokenResponse {
     access: string;
     refresh: string;
 }
+
+export interface UpdateAccountInput {
+    username: string;
+    display_name: string;
+}
+
+export interface ChangePasswordInput {
+    current_password: string;
+    new_password: string;
+}
