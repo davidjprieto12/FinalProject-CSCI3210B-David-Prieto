@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Board } from "../components/Board";
 import { FilterBar } from "../components/FilterBar";
@@ -88,9 +88,14 @@ export function BoardPage() {
           </button>
         </div>
       )}
-      {data && data.length === 0 && (
-        <p>{hasFilters ? "No events match your filters." : "No events yet."}</p>
-      )}
+      {data && data.length === 0 && (hasFilters ? (
+          <p>No events match your filters.</p>
+        ) : (
+          <section aria-label="No events yet">
+            <p>No events yet. Pitch the first one, then share the invite code so friends can weigh in.</p>
+            <Link to={`/boards/${id}/events/new`}>Create the first event</Link>
+          </section>
+        ))}
       {data && (
         <Board
           events={data}

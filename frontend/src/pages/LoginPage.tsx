@@ -1,21 +1,22 @@
 import { useState, type SubmitEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { authApi } from "../api/auth";
 import { useAuth } from "../hooks/useAuth";
 import { parseApiError, type FieldErrors } from "../utils/errors";
 
-type Mode = "login" | "register";
+export type Mode = "login" | "register";
 
 export function LoginPage() {
   const { user, login } = useAuth();
-  const [mode, setMode] = useState<Mode>("login");
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [fields, setFields] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<Mode>(params.get("mode") === "register" ? "register" : "login");
 
   if (user) return <Navigate to="/" replace />;
 

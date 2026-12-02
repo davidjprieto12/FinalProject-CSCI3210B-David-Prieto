@@ -52,7 +52,14 @@ export function BoardsPage() {
         </div>
       )}
       {data && data.length === 0 && (
-        <p>You aren't on any boards yet. Create one, or join a friend's with an invite code.</p>
+        <section aria-label="Get started">
+          <h2>Welcome! Let's get you started</h2>
+          <ol>
+            <li>Create a board below, or join a friend's with the invite code they gave you.</li>
+            <li>Share your board's invite code so friends can join.</li>
+            <li>Add the first event and move it from Idea to Confirmed.</li>
+          </ol>
+        </section>
       )}
       {data && data.length > 0 && (
         <ul>

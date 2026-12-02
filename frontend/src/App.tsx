@@ -10,10 +10,12 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { BoardSettingsPage } from "./pages/BoardSettingsPage";
 import { AppShell } from "./components/AppShell";
 import { AccountPage } from "./pages/AccountPage";
+import { WelcomePage } from "./pages/WelcomePage";
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/welcome" element={<WelcomePage/>} />
       <Route path="/login" element={<LoginPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
