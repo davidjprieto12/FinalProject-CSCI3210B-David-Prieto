@@ -21,7 +21,7 @@ interface ActivityTimelineProps {
 export function ActivityTimeline({ entries }: ActivityTimelineProps) {
   if (entries.length === 0) return <p>No activity yet.</p>;
   return (
-    <ul>
+    <ul className="activity-list">
       {entries.map((entry) => (
         <li key={entry.id}>
           {describe(entry)}{" "}

@@ -7,9 +7,9 @@ interface BoardCardProps {
 
 export function BoardCard({ board }: BoardCardProps) {
   return (
-    <li>
-      <Link to={`/boards/${board.id}`}>{board.name}</Link>
-      <span>
+    <li className="board-card">
+      <Link className="board-card-link" to={`/boards/${board.id}`}>{board.name}</Link>
+      <span className="board-card-meta">
         {" "}
         {board.my_role === "owner" ? "Owner" : "Member"} · {board.member_count}{" "}
         {board.member_count === 1 ? "member" : "members"}

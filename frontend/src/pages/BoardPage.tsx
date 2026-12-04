@@ -59,9 +59,9 @@ export function BoardPage() {
 
   return (
     <main>
-     <h1>{board?.name ?? "Board"}</h1>
+     <h1 className="board-page-title">{board?.name ?? "Board"}</h1>
      <button
-       className="powder-outline-action board-new-event"
+       className="secondary-button board-new-event"
        type="button"
        onClick={() => navigate(`/boards/${id}/events/new`)}
      >
@@ -69,7 +69,7 @@ export function BoardPage() {
      </button>
 
       {board && (
-        <p>
+        <p className="board-invite-code">
           Invite code: <code>{board.invite_code}</code>{" "}
           <button type="button" onClick={copyCode}>
             Copy
@@ -81,7 +81,7 @@ export function BoardPage() {
 
       {isLoading && <p>Loading…</p>}
       {isError && (
-        <div role="alert">
+        <div className="retry-block" role="alert">
           <p>Couldn't load events.</p>
           <button type="button" onClick={() => refetch()}>
             Try again
@@ -91,7 +91,7 @@ export function BoardPage() {
       {data && data.length === 0 && (hasFilters ? (
           <p>No events match your filters.</p>
         ) : (
-          <section aria-label="No events yet">
+          <section className="empty-state" aria-label="No events yet">
             <p>No events yet. Pitch the first one, then share the invite code so friends can weigh in.</p>
             <Link to={`/boards/${id}/events/new`}>Create the first event</Link>
           </section>

@@ -44,7 +44,7 @@ export function CommentSection({ eventId, isBoardOwner }: CommentSectionProps) {
   };
 
   return (
-    <section aria-label="Comments">
+    <section className="comments-section" aria-label="Comments">
       <h2>Comments</h2>
       {isLoading && <p>Loading…</p>}
       {isError && <p role="alert">Couldn't load comments.</p>}

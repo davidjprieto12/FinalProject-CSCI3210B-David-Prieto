@@ -25,7 +25,7 @@ export function RsvpButtons({
   const isFull = maxAttendees !== null && goingCount >= maxAttendees;
 
   return (
-    <section aria-label="RSVP">
+    <section className="rsvp-section" aria-label="RSVP">
       <h2>RSVP</h2>
       <p>
         {goingCount} going{maxAttendees !== null && ` of ${maxAttendees}`}

@@ -37,9 +37,9 @@ export function EventDetailPage() {
 
   return (
     <main className="event-detail">
-      <Link to={`/boards/${event.board}`}>← Back to board</Link>
+      <Link className="event-detail-back-link" to={`/boards/${event.board}`}>← Back to board</Link>
       <h1>{event.title}</h1>
-      {canEdit && <Link to={`/events/${event.id}/edit`}>Edit</Link>}
+      {canEdit && <Link className="event-edit-link" to={`/events/${event.id}/edit`}>Edit</Link>}
       <section className="event-overview" aria-label="Event details">
         {event.creator && <p>Created by {displayName(event.creator)}</p>}
         <p>Status: {STATUS_LABELS[event.status]}</p>

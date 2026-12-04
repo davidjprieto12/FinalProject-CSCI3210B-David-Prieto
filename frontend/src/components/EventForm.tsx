@@ -38,7 +38,7 @@ export function EventForm({
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="event-form" onSubmit={handleSubmit}>
       <label htmlFor="title">Title</label>
       <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} required />
       {showErrors("title")}

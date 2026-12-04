@@ -22,7 +22,7 @@ export function SingleFieldForm({
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="single-field-form" onSubmit={handleSubmit}>
       <label htmlFor={id}>{label}</label>
       <input
         id={id}

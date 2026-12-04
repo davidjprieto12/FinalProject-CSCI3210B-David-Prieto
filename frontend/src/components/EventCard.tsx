@@ -12,7 +12,7 @@ interface EventCardProps {
 
 export function EventCard({ event, canDelete, onDelete, onStatusChange }: EventCardProps) {
     return (
-    <article>
+    <article className="event-card">
       <h3>
         <Link to={`/events/${event.id}`}>{event.title}</Link>
       </h3>
@@ -22,7 +22,7 @@ export function EventCard({ event, canDelete, onDelete, onStatusChange }: EventC
       <p>{event.going_count} going</p>
       <StatusSelect eventId={event.id} status={event.status} onChange={onStatusChange} />
       {canDelete && (
-        <button type="button" onClick={() => onDelete(event.id)}>
+        <button className="danger-button" type="button" onClick={() => onDelete(event.id)}>
           Delete
         </button>
       )}

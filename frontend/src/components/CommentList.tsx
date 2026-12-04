@@ -20,12 +20,12 @@ function CommentItem({ comment, canEdit, canDelete, onEdit, onDelete }: CommentI
   };
 
   return (
-    <li>
+    <li className="comment-item">
       <strong>{displayName(comment.author)}</strong>{" "}
       <time dateTime={comment.created_at}>{new Date(comment.created_at).toLocaleString()}</time>
       {comment.edited_at && <span> (edited)</span>}
       {editing ? (
-        <form onSubmit={save}>
+        <form className="comment-edit-form" onSubmit={save}>
           <textarea
             aria-label="Edit comment"
             value={draft}
@@ -33,21 +33,26 @@ function CommentItem({ comment, canEdit, canDelete, onEdit, onDelete }: CommentI
             onChange={(e) => setDraft(e.target.value)}
           />
           <button type="submit" disabled={draft.trim() === ""}>Save</button>
-          <button type="button" onClick={() => { setEditing(false); setDraft(comment.body); }}>
+          <button type="button" className="secondary-button" onClick={() => { setEditing(false); setDraft(comment.body); }}>
             Cancel
           </button>
         </form>
       ) : (
         <p>{comment.body}</p>
       )}
-      {!editing && canEdit && <button type="button" onClick={() => setEditing(true)}>Edit</button>}
-      {!editing && canDelete && (
-        <button
-          type="button"
-          onClick={() => { if (window.confirm("Delete this comment?")) onDelete(comment.id); }}
-        >
-          Delete
-        </button>
+      {!editing && (canEdit || canDelete) && (
+        <div className="comment-actions">
+          {canEdit && <button type="button" className="secondary-button" onClick={() => setEditing(true)}>Edit</button>}
+          {canDelete && (
+            <button
+              type="button"
+              className="danger-button"
+              onClick={() => { if (window.confirm("Delete this comment?")) onDelete(comment.id); }}
+            >
+              Delete
+            </button>
+          )}
+        </div>
       )}
     </li>
   );
@@ -64,7 +69,7 @@ interface CommentListProps {
 export function CommentList({ comments, currentUserId, isBoardOwner, onEdit, onDelete }: CommentListProps) {
   if (comments.length === 0) return <p>No comments yet.</p>;
   return (
-    <ul>
+    <ul className="comments-list">
       {comments.map((c) => (
         <CommentItem
           key={c.id}

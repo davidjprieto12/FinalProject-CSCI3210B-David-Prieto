@@ -10,9 +10,10 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
   const hasFilters = filters.search !== "" || filters.status !== "";
 
   return (
-    <form role="search" onSubmit={(e) => e.preventDefault()}>
-      <label htmlFor="event-search">Search</label>
+    <form className="filter-bar" role="search" onSubmit={(e) => e.preventDefault()}>
+      <label className="filter-search-label" htmlFor="event-search">Search</label>
       <input
+        className="filter-search-input"
         id="event-search"
         type="search"
         placeholder="Title, description, or place"
@@ -20,8 +21,9 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
         onChange={(e) => onChange({ ...filters, search: e.target.value })}
       />
 
-      <label htmlFor="status-filter">Status</label>
+      <label className="filter-status-label" htmlFor="status-filter">Status</label>
       <select
+        className="filter-status-select"
         id="status-filter"
         value={filters.status}
         onChange={(e) => {
@@ -38,7 +40,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
       </select>
 
       {hasFilters && (
-        <button type="button" onClick={() => onChange(EMPTY_FILTERS)}>
+        <button className="secondary-button" type="button" onClick={() => onChange(EMPTY_FILTERS)}>
           Clear
         </button>
       )}

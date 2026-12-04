@@ -55,14 +55,15 @@ export function BoardSettingsPage() {
     <main>
       <h1>{board.name} settings</h1>
 
-      <section aria-label="Invite code">
+      <section className="settings-section" aria-label="Invite code">
         <h2>Invite code</h2>
-        <p>
+        <p className="invite-code-actions">
           <code>{board.invite_code}</code>{" "}
-          <button type="button" onClick={copyCode}>Copy</button>
+          <button type="button" className="secondary-button" onClick={copyCode}>Copy</button>
           {isOwner && (
             <button
               type="button"
+              className="danger-button"
               disabled={regenerate.isPending}
               onClick={() => {
                 if (window.confirm("Generate a new code? The current one will stop working.")) {
@@ -77,7 +78,7 @@ export function BoardSettingsPage() {
       </section>
 
       {isOwner && (
-        <section aria-label="Rename board">
+        <section className="settings-section" aria-label="Rename board">
           <h2>Rename</h2>
           <SingleFieldForm
             id="board-rename"
@@ -91,16 +92,19 @@ export function BoardSettingsPage() {
         </section>
       )}
 
-      <section aria-label="Members">
+      <section className="settings-section" aria-label="Members">
         <h2>Members ({members?.length ?? board.member_count})</h2>
-        <ul>
+        <ul className="members-list">
           {members?.map((m) => (
-            <li key={m.user.id}>
-              {m.user.display_name || m.user.username}
-              {m.user.id === user?.id && " (you)"} · {m.role === "owner" ? "Owner" : "Member"}
+            <li className="member-row" key={m.user.id}>
+              <span className="member-details">
+                {m.user.display_name || m.user.username}
+                {m.user.id === user?.id && " (you)"} · {m.role === "owner" ? "Owner" : "Member"}
+              </span>
               {isOwner && m.role !== "owner" && (
                 <button
                   type="button"
+                  className="danger-button"
                   disabled={removeMember.isPending}
                   onClick={() => {
                     if (window.confirm(`Remove ${m.user.display_name || m.user.username}?`)) {
@@ -116,13 +120,14 @@ export function BoardSettingsPage() {
         </ul>
       </section>
 
-      <section aria-label="Leave or delete">
+      <section className="settings-section settings-danger-zone" aria-label="Leave or delete">
         {isOwner ? (
           <>
             <h2>Delete board</h2>
             <p>This permanently deletes the board and every event on it.</p>
             <button
               type="button"
+              className="danger-button"
               disabled={deleteBoard.isPending}
               onClick={() => {
                 if (window.confirm(`Delete "${board.name}" and all its events?`)) {

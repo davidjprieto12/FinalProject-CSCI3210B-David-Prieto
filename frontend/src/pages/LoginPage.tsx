@@ -50,7 +50,7 @@ export function LoginPage() {
   return (
     <main className="login-page">
       <h1>Hangout Board</h1>
-      <form onSubmit={handleSubmit}>
+      <form className="login-form" onSubmit={handleSubmit}>
         <h2>{mode === "login" ? "Log in" : "Create account"}</h2>
         {message && <p role="alert">{message}</p>}
 
@@ -74,7 +74,7 @@ export function LoginPage() {
           {mode === "login" ? "Log in" : "Register"}
         </button>
       </form>
-      <button type="button" onClick={() => setMode(mode === "login" ? "register" : "login")}>
+      <button className="secondary-button login-mode-toggle" type="button" onClick={() => setMode(mode === "login" ? "register" : "login")}>
         {mode === "login" ? "Need an account? Register" : "Have an account? Log in"}
       </button>
     </main>

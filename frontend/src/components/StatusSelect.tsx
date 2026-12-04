@@ -14,8 +14,9 @@ export function StatusSelect({ eventId, status, onChange, disabled }: StatusSele
 
     return (
         <>
-        <label htmlFor={`move-${eventId}`}>Move to</label>
+        <label className="event-status-label" htmlFor={`move-${eventId}`}>Move to</label>
         <select
+            className="event-status-select"
             id={`move-${eventId}`}
             value=""
             disabled={disabled}

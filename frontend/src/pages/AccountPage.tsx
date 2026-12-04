@@ -53,7 +53,7 @@ export function AccountPage() {
     <main>
       <h1>Your account</h1>
 
-      <form onSubmit={saveProfile} aria-label="Profile">
+      <form className="account-form" onSubmit={saveProfile} aria-label="Profile">
         <h2>Profile</h2>
         <label htmlFor="acct-username">Username</label>
         <input id="acct-username" value={username} onChange={(e) => setUsername(e.target.value)} required />
@@ -64,7 +64,7 @@ export function AccountPage() {
         <button type="submit" disabled={updateAccount.isPending}>Save profile</button>
       </form>
 
-      <form onSubmit={savePassword} aria-label="Change password">
+      <form className="account-form" onSubmit={savePassword} aria-label="Change password">
         <h2>Change password</h2>
         {passwordMessage && <p role="alert">{passwordMessage}</p>}
         <label htmlFor="acct-current">Current password</label>

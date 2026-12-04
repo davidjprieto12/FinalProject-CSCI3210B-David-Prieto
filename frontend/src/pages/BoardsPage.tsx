@@ -39,12 +39,12 @@ export function BoardsPage() {
   };
 
   return (
-    <main>
+    <main className="boards-page">
       <h1>Your boards</h1>
 
       {isLoading && <p>Loading…</p>}
       {isError && (
-        <div role="alert">
+        <div className="retry-block" role="alert">
           <p>Couldn't load your boards.</p>
           <button type="button" onClick={() => refetch()}>
             Try again
@@ -52,9 +52,9 @@ export function BoardsPage() {
         </div>
       )}
       {data && data.length === 0 && (
-        <section aria-label="Get started">
+        <section className="onboarding-card" aria-label="Get started">
           <h2>Welcome! Let's get you started</h2>
-          <ol>
+          <ol className="onboarding-steps">
             <li>Create a board below, or join a friend's with the invite code they gave you.</li>
             <li>Share your board's invite code so friends can join.</li>
             <li>Add the first event and move it from Idea to Confirmed.</li>
@@ -62,38 +62,40 @@ export function BoardsPage() {
         </section>
       )}
       {data && data.length > 0 && (
-        <ul>
+        <ul className="boards-list">
           {data.map((board) => (
             <BoardCard key={board.id} board={board} />
           ))}
         </ul>
       )}
 
-      <section aria-label="Create a board">
-        <h2>Create a board</h2>
-        <SingleFieldForm
-          id="board-name"
-          label="Board name"
-          buttonLabel="Create"
-          maxLength={60}
-          onSubmit={handleCreate}
-          submitting={createBoard.isPending}
-          error={createError}
-        />
-      </section>
+      <div className="board-form-grid">
+        <section className="board-form-section" aria-label="Create a board">
+          <h2>Create a board</h2>
+          <SingleFieldForm
+            id="board-name"
+            label="Board name"
+            buttonLabel="Create"
+            maxLength={60}
+            onSubmit={handleCreate}
+            submitting={createBoard.isPending}
+            error={createError}
+          />
+        </section>
 
-      <section aria-label="Join a board">
-        <h2>Join a board</h2>
-        <SingleFieldForm
-          id="invite-code"
-          label="Invite code"
-          buttonLabel="Join"
-          maxLength={64}
-          onSubmit={handleJoin}
-          submitting={joinBoard.isPending}
-          error={joinError}
-        />
-      </section>
+        <section className="board-form-section" aria-label="Join a board">
+          <h2>Join a board</h2>
+          <SingleFieldForm
+            id="invite-code"
+            label="Invite code"
+            buttonLabel="Join"
+            maxLength={64}
+            onSubmit={handleJoin}
+            submitting={joinBoard.isPending}
+            error={joinError}
+          />
+        </section>
+      </div>
     </main>
   );
 }
