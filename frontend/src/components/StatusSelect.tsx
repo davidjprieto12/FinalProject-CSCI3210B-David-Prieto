@@ -32,6 +32,7 @@ export function StatusSelect({ eventId, status, onChange, disabled }: StatusSele
             </option>
             ))}
         </select>
+        {disabled && <span className="pending-action-label">Saving…</span>}
         </>
     );
 }

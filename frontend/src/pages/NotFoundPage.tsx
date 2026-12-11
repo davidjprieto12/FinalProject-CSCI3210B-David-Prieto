@@ -8,9 +8,9 @@ export function NotFoundPage({
   message = "That page doesn't exist.",
 }: NotFoundPageProps) {
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <h1>Not found</h1>
-      <p role="alert">{message}</p>
+      <p id="not-found-message" role="alert">{message}</p>
       <Link to="/">Back to the board</Link>
     </main>
   );

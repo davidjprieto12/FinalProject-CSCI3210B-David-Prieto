@@ -7,6 +7,7 @@ import { useBoard } from "../hooks/useBoards";
 import type { EventInput } from "../types/event";
 import { parseApiError, type FieldErrors, isNotFound } from "../utils/errors";
 import { NotFoundPage } from "../pages/NotFoundPage";
+import { Spinner } from "../components/Spinner";
 
 export function EditEventPage() {
   const { id } = useParams<{ id: string }>();
@@ -18,14 +19,14 @@ export function EditEventPage() {
   const updateEvent = useUpdateEvent();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
-  if (isLoading || boardLoading) return <p>Loading…</p>;
+  if (isLoading || boardLoading) return <main id="main-content" tabIndex={-1}><Spinner /></main>;
   if (!Number.isFinite(eventId) || (isError && isNotFound(error))) {
     return <NotFoundPage message="That event doesn't exist." />;
   }
   if (isError || !event) {
     return (
-      <main>
-        <p role="alert">Couldn't load this event.</p>
+      <main id="main-content" tabIndex={-1}>
+        <p id="event-load-error" role="alert">Couldn't load this event.</p>
         <Link to="/">Back to board</Link>
       </main>
     );
@@ -34,8 +35,8 @@ export function EditEventPage() {
   const canEdit = board?.my_role === "owner" || event.created_by === user?.id;
   if (!canEdit) {
     return (
-      <main>
-        <p role="alert">Only the creator or an admin can edit this event.</p>
+      <main id="main-content" tabIndex={-1}>
+        <p id="event-permission-error" role="alert">Only the creator or a board owner can edit this event.</p>
         <Link to={`/events/${event.id}`}>Back to event</Link>
       </main>
     );
@@ -61,7 +62,7 @@ export function EditEventPage() {
   };
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <h1>Edit event</h1>
       <Link to={`/events/${event.id}`}>Cancel</Link>
       <EventForm

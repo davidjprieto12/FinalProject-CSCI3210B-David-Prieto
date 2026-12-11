@@ -193,6 +193,50 @@ button[aria-pressed="true"] {
   outline-offset: 3px;
 }
 
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-powder);
+  border-radius: var(--radius-md);
+  color: var(--color-powder-text);
+  background: var(--color-powder);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.status-message {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+}
+
+.spinner {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-powder);
+  border-radius: var(--radius-pill);
+  animation: spin 700ms linear infinite;
+}
+
+.pending-action-label {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 #root {
   width: min(calc(100% - var(--space-6)), var(--content-width));
   min-height: 100vh;
@@ -897,5 +941,9 @@ code {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+
+  .spinner {
+    animation: none;
   }
 }

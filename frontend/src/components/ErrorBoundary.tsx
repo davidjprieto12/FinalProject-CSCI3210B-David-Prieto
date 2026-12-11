@@ -22,13 +22,19 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     render() {
         if (this.state.hasError) {
             return (
-                <main className="error-page">
+                <>
+                    <a className="skip-link" href="#main-content">Skip to main content</a>
+                    <>
+                    <a className="skip-link" href="#main-content">Skip to main content</a>
+                    <main className="error-page" id="main-content" tabIndex={-1}>
                     <h1>Something went wrong</h1>
-                    <div className="retry-block" role="alert">
+                    <div className="retry-block" id="unexpected-error" role="alert">
                         <p>An unexpected error occurred. Try reloading the page.</p>
                         <a href="/">Reload the board</a>
                     </div>
-                </main>
+                    </main>
+                    </>
+                </>
             );
         }
         return this.props.children;

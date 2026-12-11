@@ -3,7 +3,8 @@ import { Navigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { authApi } from "../api/auth";
 import { useAuth } from "../hooks/useAuth";
-import { parseApiError, type FieldErrors } from "../utils/errors";
+import { fieldErrorAttributes, parseApiError, type FieldErrors } from "../utils/errors";
+import { FieldError } from "../components/FieldError";
 
 export type Mode = "login" | "register";
 
@@ -20,8 +21,9 @@ export function LoginPage() {
 
   if (user) return <Navigate to="/" replace />;
 
-  const showErrors = (name: string) =>
-    (fields[name] ?? []).map((m) => <p key={m} role="alert">{m}</p>);
+  const showErrors = (name: string, fieldId: string) => (
+    <FieldError fieldId={fieldId} message={fields[name]} />
+  );
 
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -48,30 +50,30 @@ export function LoginPage() {
   };
 
   return (
-    <main className="login-page">
+    <main className="login-page" id="main-content" tabIndex={-1}>
       <h1>Hangout Board</h1>
-      <form className="login-form" onSubmit={handleSubmit}>
+      <form className="login-form" onSubmit={handleSubmit} aria-busy={submitting}>
         <h2>{mode === "login" ? "Log in" : "Create account"}</h2>
-        {message && <p role="alert">{message}</p>}
+        <FieldError fieldId="login-message" message={message} />
 
         <label htmlFor="username">Username</label>
-        <input id="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
-        {showErrors("username")}
+        <input id="username" {...fieldErrorAttributes("username", fields.username)} value={username} onChange={(e) => setUsername(e.target.value)} required />
+        {showErrors("username", "username")}
 
         {mode === "register" && (
           <>
             <label htmlFor="displayName">Display name</label>
-            <input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-            {showErrors("display_name")}
+            <input id="displayName" {...fieldErrorAttributes("displayName", fields.display_name)} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+            {showErrors("display_name", "displayName")}
           </>
         )}
 
         <label htmlFor="password">Password</label>
-        <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        {showErrors("password")}
+        <input id="password" {...fieldErrorAttributes("password", fields.password)} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        {showErrors("password", "password")}
 
         <button type="submit" disabled={submitting}>
-          {mode === "login" ? "Log in" : "Register"}
+          {submitting ? (mode === "login" ? "Signing in…" : "Creating account…") : mode === "login" ? "Log in" : "Register"}
         </button>
       </form>
       <button className="secondary-button login-mode-toggle" type="button" onClick={() => setMode(mode === "login" ? "register" : "login")}>

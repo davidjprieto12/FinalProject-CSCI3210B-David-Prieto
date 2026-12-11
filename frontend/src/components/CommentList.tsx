@@ -8,9 +8,16 @@ interface CommentItemProps {
   canDelete: boolean;
   onEdit: (id: number, body: string) => Promise<boolean>;
   onDelete: (id: number) => void;
+  editPending: boolean;
+  editPendingId?: number;
+  deletePending: boolean;
+  deletePendingId?: number;
 }
 
-function CommentItem({ comment, canEdit, canDelete, onEdit, onDelete }: CommentItemProps) {
+function CommentItem({
+  comment, canEdit, canDelete, onEdit, onDelete, editPending, editPendingId,
+  deletePending, deletePendingId,
+}: CommentItemProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(comment.body);
 
@@ -25,15 +32,17 @@ function CommentItem({ comment, canEdit, canDelete, onEdit, onDelete }: CommentI
       <time dateTime={comment.created_at}>{new Date(comment.created_at).toLocaleString()}</time>
       {comment.edited_at && <span> (edited)</span>}
       {editing ? (
-        <form className="comment-edit-form" onSubmit={save}>
+        <form className="comment-edit-form" onSubmit={save} aria-busy={editPending && editPendingId === comment.id}>
           <textarea
             aria-label="Edit comment"
             value={draft}
             maxLength={1000}
             onChange={(e) => setDraft(e.target.value)}
           />
-          <button type="submit" disabled={draft.trim() === ""}>Save</button>
-          <button type="button" className="secondary-button" onClick={() => { setEditing(false); setDraft(comment.body); }}>
+          <button type="submit" disabled={editPending || draft.trim() === ""}>
+            {editPending && editPendingId === comment.id ? "Saving…" : "Save"}
+          </button>
+          <button type="button" className="secondary-button" disabled={editPending} onClick={() => { setEditing(false); setDraft(comment.body); }}>
             Cancel
           </button>
         </form>
@@ -42,14 +51,15 @@ function CommentItem({ comment, canEdit, canDelete, onEdit, onDelete }: CommentI
       )}
       {!editing && (canEdit || canDelete) && (
         <div className="comment-actions">
-          {canEdit && <button type="button" className="secondary-button" onClick={() => setEditing(true)}>Edit</button>}
+          {canEdit && <button type="button" className="secondary-button" disabled={editPending || deletePending} onClick={() => setEditing(true)}>Edit</button>}
           {canDelete && (
             <button
               type="button"
               className="danger-button"
+              disabled={editPending || deletePending}
               onClick={() => { if (window.confirm("Delete this comment?")) onDelete(comment.id); }}
             >
-              Delete
+              {deletePending && deletePendingId === comment.id ? "Deleting…" : "Delete"}
             </button>
           )}
         </div>
@@ -64,9 +74,16 @@ interface CommentListProps {
   isBoardOwner: boolean;
   onEdit: (id: number, body: string) => Promise<boolean>;
   onDelete: (id: number) => void;
+  editPending: boolean;
+  editPendingId?: number;
+  deletePending: boolean;
+  deletePendingId?: number;
 }
 
-export function CommentList({ comments, currentUserId, isBoardOwner, onEdit, onDelete }: CommentListProps) {
+export function CommentList({
+  comments, currentUserId, isBoardOwner, onEdit, onDelete, editPending,
+  editPendingId, deletePending, deletePendingId,
+}: CommentListProps) {
   if (comments.length === 0) return <p>No comments yet.</p>;
   return (
     <ul className="comments-list">
@@ -78,6 +95,10 @@ export function CommentList({ comments, currentUserId, isBoardOwner, onEdit, onD
           canDelete={c.author.id === currentUserId || isBoardOwner}
           onEdit={onEdit}
           onDelete={onDelete}
+          editPending={editPending}
+          editPendingId={editPendingId}
+          deletePending={deletePending}
+          deletePendingId={deletePendingId}
         />
       ))}
     </ul>

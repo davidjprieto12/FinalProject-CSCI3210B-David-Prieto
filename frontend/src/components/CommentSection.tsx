@@ -5,6 +5,7 @@ import { parseApiError } from "../utils/errors";
 import { CommentForm } from "./CommentForm";
 import { CommentList } from "./CommentList";
 import { toast } from "react-hot-toast"; 
+import { Spinner } from "./Spinner";
 
 interface CommentSectionProps {
   eventId: number;
@@ -44,10 +45,10 @@ export function CommentSection({ eventId, isBoardOwner }: CommentSectionProps) {
   };
 
   return (
-    <section className="comments-section" aria-label="Comments">
+    <section className="comments-section" aria-label="Comments" aria-busy={isLoading || addComment.isPending || editComment.isPending || deleteComment.isPending}>
       <h2>Comments</h2>
-      {isLoading && <p>Loading…</p>}
-      {isError && <p role="alert">Couldn't load comments.</p>}
+      {isLoading && <Spinner />}
+      {isError && <p id="comments-load-error" role="alert">Couldn't load comments.</p>}
       {data && (
         <CommentList
           comments={data}
@@ -55,6 +56,10 @@ export function CommentSection({ eventId, isBoardOwner }: CommentSectionProps) {
           isBoardOwner={isBoardOwner}
           onEdit={handleEdit}
           onDelete={(id) => deleteComment.mutate(id)}
+          editPending={editComment.isPending}
+          editPendingId={editComment.isPending ? editComment.variables?.id : undefined}
+          deletePending={deleteComment.isPending}
+          deletePendingId={deleteComment.isPending ? deleteComment.variables : undefined}
         />
       )}
       <CommentForm

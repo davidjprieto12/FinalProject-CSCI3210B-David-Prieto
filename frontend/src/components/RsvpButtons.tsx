@@ -16,16 +16,17 @@ interface RsvpButtonsProps {
   maxAttendees: number | null;
   onChange: (response: RsvpResponse | null) => void;
   disabled?: boolean;
+  pendingAction?: RsvpResponse | "clear" | null;
 }
 
 export function RsvpButtons({
-  status, myRsvp, goingCount, maxAttendees, onChange, disabled,
+  status, myRsvp, goingCount, maxAttendees, onChange, disabled, pendingAction,
 }: RsvpButtonsProps) {
   const isOpen = RSVP_OPEN_STATUSES.includes(status);
   const isFull = maxAttendees !== null && goingCount >= maxAttendees;
 
   return (
-    <section className="rsvp-section" aria-label="RSVP">
+    <section className="rsvp-section" aria-label="RSVP" aria-busy={disabled}>
       <h2>RSVP</h2>
       <p>
         {goingCount} going{maxAttendees !== null && ` of ${maxAttendees}`}
@@ -43,12 +44,12 @@ export function RsvpButtons({
             }
             onClick={() => onChange(value)}
           >
-            {label}
+            {pendingAction === value ? "Saving…" : label}
           </button>
         ))}
         {myRsvp && (
           <button type="button" disabled={disabled} onClick={() => onChange(null)}>
-            Clear
+            {pendingAction === "clear" ? "Saving…" : "Clear"}
           </button>
         )}
       </div>

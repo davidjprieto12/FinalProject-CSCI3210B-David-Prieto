@@ -1,7 +1,8 @@
 import { useState, type SubmitEvent } from "react";
 import type { EventInput } from "../types/event";
 import { toLocalInput } from "../utils/dates";
-import type { FieldErrors } from "../utils/errors";
+import { fieldErrorAttributes, type FieldErrors } from "../utils/errors";
+import { FieldError } from "./FieldError";
 
 interface EventFormProps {
   onSubmit: (data: EventInput) => void;
@@ -22,8 +23,9 @@ export function EventForm({
     initialValues?.max_attendees?.toString() ?? ""
   );
 
-  const showErrors = (name: string) =>
-    (fieldErrors[name] ?? []).map((m) => <p key={m} role="alert">{m}</p>);
+  const showErrors = (name: string, fieldId: string) => (
+    <FieldError fieldId={fieldId} message={fieldErrors[name]} />
+  );
 
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -38,26 +40,28 @@ export function EventForm({
   };
 
   return (
-    <form className="event-form" onSubmit={handleSubmit}>
+    <form className="event-form" onSubmit={handleSubmit} aria-busy={submitting}>
       <label htmlFor="title">Title</label>
-      <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} required />
-      {showErrors("title")}
+      <input id="title" {...fieldErrorAttributes("title", fieldErrors.title)} value={title} onChange={(e) => setTitle(e.target.value)} required />
+      {showErrors("title", "title")}
 
       <label htmlFor="description">Description</label>
-      <textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} />
+      <textarea id="description" {...fieldErrorAttributes("description", fieldErrors.description)} value={description} onChange={(e) => setDescription(e.target.value)} />
+      {showErrors("description", "description")}
 
       <label htmlFor="location">Location</label>
-      <input id="location" value={location} onChange={(e) => setLocation(e.target.value)} />
+      <input id="location" {...fieldErrorAttributes("location", fieldErrors.location)} value={location} onChange={(e) => setLocation(e.target.value)} />
+      {showErrors("location", "location")}
 
       <label htmlFor="startsAt">Date and time (optional)</label>
-      <input id="startsAt" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
-      {showErrors("starts_at")}
+      <input id="startsAt" {...fieldErrorAttributes("startsAt", fieldErrors.starts_at)} type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
+      {showErrors("starts_at", "startsAt")}
 
       <label htmlFor="maxAttendees">Max attendees (optional)</label>
-      <input id="maxAttendees" type="number" value={maxAttendees} onChange={(e) => setMaxAttendees(e.target.value)} />
-      {showErrors("max_attendees")}
+      <input id="maxAttendees" {...fieldErrorAttributes("maxAttendees", fieldErrors.max_attendees)} type="number" value={maxAttendees} onChange={(e) => setMaxAttendees(e.target.value)} />
+      {showErrors("max_attendees", "maxAttendees")}
 
-      <button type="submit" disabled={submitting}>{submitLabel}</button>
+      <button type="submit" disabled={submitting}>{submitting ? "Saving…" : submitLabel}</button>
     </form>
   );
 }

@@ -1,13 +1,14 @@
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { Spinner } from "../components/Spinner";
 
 export function WelcomePage() {
   const { user, isLoading } = useAuth();
-  if (isLoading) return <p>Loading…</p>;
+  if (isLoading) return <main id="main-content" tabIndex={-1}><Spinner /></main>;
   if (user) return <Navigate to="/" replace />;
 
   return (
-    <main className="welcome-page">
+    <main className="welcome-page" id="main-content" tabIndex={-1}>
       <h1>Hangout Board</h1>
       <p className="welcome-intro">Plan hangouts with friends, from the first idea to the final headcount.</p>
       <ol className="welcome-steps" aria-label="How it works">

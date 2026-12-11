@@ -26,7 +26,7 @@ export function NewEventPage() {
   if (!Number.isFinite(id)) return <NotFoundPage />;
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <h1>New event</h1>
       <Link to={`/boards/${id}`}>Back to board</Link>
       <EventForm onSubmit={handleSubmit} submitting={createEvent.isPending} fieldErrors={fieldErrors} submitLabel="Create Event"/>

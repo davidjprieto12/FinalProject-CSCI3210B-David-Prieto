@@ -14,11 +14,13 @@ import { WelcomePage } from "./pages/WelcomePage";
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/welcome" element={<WelcomePage/>} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AppShell />}>
+    <>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <Routes>
+        <Route path="/welcome" element={<WelcomePage/>} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppShell />}>
           <Route path="/" element={<BoardsPage />} />
           <Route path="/boards/:boardId" element={<BoardPage />} />
           <Route path="/boards/:boardId/settings" element={<BoardSettingsPage />}/>
@@ -26,12 +28,13 @@ export default function App() {
           <Route path="/events/:id" element={<EventDetailPage />} />
           <Route path="/events/:id/edit" element={<EditEventPage />} />
           <Route path="/account" element={<AccountPage />} />
+            </Route>
           </Route>
-      </Route>
-      <Route path="/events/new" element={<NewEventPage/>} />
-      <Route path="/events/:id" element={<EventDetailPage />} />
-      <Route path="/events/:id/edit" element={<EditEventPage/>} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+          <Route path="/events/new" element={<NewEventPage/>} />
+          <Route path="/events/:id" element={<EventDetailPage />} />
+          <Route path="/events/:id/edit" element={<EditEventPage/>} />
+          <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </>
   );
 }

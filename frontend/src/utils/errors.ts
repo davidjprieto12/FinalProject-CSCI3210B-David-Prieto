@@ -7,6 +7,23 @@ export interface ParsedError {
     fields: FieldErrors; // per-field problems from a 400
 }
 
+export type ErrorMessage = string | string[] | null | undefined;
+
+export function getErrorMessages(message: ErrorMessage): string[] {
+    if (typeof message === "string") return message ? [message] : [];
+    return message ?? [];
+}
+
+export function fieldErrorAttributes(fieldId: string, message: ErrorMessage) {
+    const messages = getErrorMessages(message);
+    return {
+        "aria-invalid": messages.length > 0 ? true : undefined,
+        "aria-describedby": messages.length > 0
+            ? messages.map((_, index) => `${fieldId}-error-${index + 1}`).join(" ")
+            : undefined,
+    };
+}
+
 export function parseApiError(error: unknown): ParsedError {
     if (!axios.isAxiosError(error)) {
         return { message: "Something went wrong.", fields: {} };

@@ -9,6 +9,7 @@ import {
 } from "../hooks/useBoards";
 import { isNotFound, parseApiError } from "../utils/errors";
 import { NotFoundPage } from "./NotFoundPage";
+import { Spinner } from "../components/Spinner";
 
 export function BoardSettingsPage() {
   const { boardId } = useParams<{ boardId: string }>();
@@ -23,11 +24,12 @@ export function BoardSettingsPage() {
   const leaveBoard = useLeaveBoard();
   const deleteBoard = useDeleteBoard();
   const [renameError, setRenameError] = useState<string | null>(null);
+  const [copyingCode, setCopyingCode] = useState(false);
 
   if (!Number.isFinite(id) || (error && isNotFound(error))) {
     return <NotFoundPage message="That board doesn't exist, or you aren't a member of it." />;
   }
-  if (isLoading || !board) return <p>Loading…</p>;
+  if (isLoading || !board) return <main id="main-content" tabIndex={-1}><Spinner /></main>;
 
   const isOwner = board.my_role === "owner";
 
@@ -37,29 +39,35 @@ export function BoardSettingsPage() {
       await updateBoard.mutateAsync({ name });
       return true;
     } catch (e) {
-      setRenameError(parseApiError(e).fields.name?.[0] ?? null);
+      const parsed = parseApiError(e);
+      setRenameError(parsed.fields.name?.[0] ?? parsed.message);
       return false;
     }
   };
 
   const copyCode = async () => {
+    setCopyingCode(true);
     try {
       await navigator.clipboard.writeText(board.invite_code);
       toast.success("Invite code copied");
     } catch {
       toast.error("Couldn't copy. Select the code and copy it manually.");
+    } finally {
+      setCopyingCode(false);
     }
   };
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <h1>{board.name} settings</h1>
 
-      <section className="settings-section" aria-label="Invite code">
+      <section className="settings-section" aria-label="Invite code" aria-busy={copyingCode || regenerate.isPending}>
         <h2>Invite code</h2>
         <p className="invite-code-actions">
           <code>{board.invite_code}</code>{" "}
-          <button type="button" className="secondary-button" onClick={copyCode}>Copy</button>
+          <button type="button" className="secondary-button" disabled={copyingCode} onClick={copyCode}>
+            {copyingCode ? "Copying…" : "Copy"}
+          </button>
           {isOwner && (
             <button
               type="button"
@@ -71,14 +79,14 @@ export function BoardSettingsPage() {
                 }
               }}
             >
-              Generate new code
+              {regenerate.isPending ? "Generating…" : "Generate new code"}
             </button>
           )}
         </p>
       </section>
 
       {isOwner && (
-        <section className="settings-section" aria-label="Rename board">
+        <section className="settings-section" aria-label="Rename board" aria-busy={updateBoard.isPending}>
           <h2>Rename</h2>
           <SingleFieldForm
             id="board-rename"
@@ -88,15 +96,16 @@ export function BoardSettingsPage() {
             onSubmit={handleRename}
             submitting={updateBoard.isPending}
             error={renameError}
+            pendingLabel="Renaming…"
           />
         </section>
       )}
 
-      <section className="settings-section" aria-label="Members">
+      <section className="settings-section" aria-label="Members" aria-busy={removeMember.isPending}>
         <h2>Members ({members?.length ?? board.member_count})</h2>
         <ul className="members-list">
           {members?.map((m) => (
-            <li className="member-row" key={m.user.id}>
+            <li className="member-row" key={m.user.id} aria-busy={removeMember.isPending && removeMember.variables === m.user.id}>
               <span className="member-details">
                 {m.user.display_name || m.user.username}
                 {m.user.id === user?.id && " (you)"} · {m.role === "owner" ? "Owner" : "Member"}
@@ -112,7 +121,7 @@ export function BoardSettingsPage() {
                     }
                   }}
                 >
-                  Remove
+                  {removeMember.isPending && removeMember.variables === m.user.id ? "Removing…" : "Remove"}
                 </button>
               )}
             </li>
@@ -120,7 +129,7 @@ export function BoardSettingsPage() {
         </ul>
       </section>
 
-      <section className="settings-section settings-danger-zone" aria-label="Leave or delete">
+      <section className="settings-section settings-danger-zone" aria-label="Leave or delete" aria-busy={deleteBoard.isPending || leaveBoard.isPending}>
         {isOwner ? (
           <>
             <h2>Delete board</h2>
@@ -135,7 +144,7 @@ export function BoardSettingsPage() {
                 }
               }}
             >
-              Delete board
+              {deleteBoard.isPending ? "Deleting…" : "Delete board"}
             </button>
           </>
         ) : (
@@ -150,7 +159,7 @@ export function BoardSettingsPage() {
                 }
               }}
             >
-              Leave board
+              {leaveBoard.isPending ? "Leaving…" : "Leave board"}
             </button>
           </>
         )}

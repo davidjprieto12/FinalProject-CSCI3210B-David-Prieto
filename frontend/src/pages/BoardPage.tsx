@@ -15,6 +15,7 @@ import {
 } from "../types/event";
 import { isNotFound } from "../utils/errors";
 import { NotFoundPage } from "./NotFoundPage";
+import { Spinner } from "../components/Spinner";
 
 export function BoardPage() {
   const { boardId } = useParams<{ boardId: string }>();
@@ -23,8 +24,9 @@ export function BoardPage() {
   const { user } = useAuth();
   const { data: board, error: boardError } = useBoard(id);
   const [filters, setFilters] = useState<EventFilters>(EMPTY_FILTERS);
+  const [copyingCode, setCopyingCode] = useState(false);
   const debouncedSearch = useDebouncedValue(filters.search);
-  const { data, isLoading, isError, refetch } = useEvents(id, {
+  const { data, isLoading, isFetching, isError, refetch } = useEvents(id, {
     ...filters,
     search: debouncedSearch,
   });
@@ -49,16 +51,19 @@ export function BoardPage() {
 
   const copyCode = async () => {
     if (!board) return;
+    setCopyingCode(true);
     try {
       await navigator.clipboard.writeText(board.invite_code);
       toast.success("Invite code copied");
     } catch {
       toast.error("Couldn't copy. Select the code and copy it manually.");
+    } finally {
+      setCopyingCode(false);
     }
   };
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1} aria-busy={isFetching}>
      <h1 className="board-page-title">{board?.name ?? "Board"}</h1>
      <button
        className="secondary-button board-new-event"
@@ -71,20 +76,20 @@ export function BoardPage() {
       {board && (
         <p className="board-invite-code">
           Invite code: <code>{board.invite_code}</code>{" "}
-          <button type="button" onClick={copyCode}>
-            Copy
+          <button type="button" disabled={copyingCode} aria-busy={copyingCode} onClick={copyCode}>
+            {copyingCode ? "Copying…" : "Copy"}
           </button>
         </p>
       )}
 
       <FilterBar filters={filters} onChange={setFilters} />
 
-      {isLoading && <p>Loading…</p>}
+      {isLoading && <Spinner />}
       {isError && (
-        <div className="retry-block" role="alert">
+        <div className="retry-block" id="events-load-error" role="alert" aria-busy={isFetching}>
           <p>Couldn't load events.</p>
-          <button type="button" onClick={() => refetch()}>
-            Try again
+          <button type="button" disabled={isFetching} onClick={() => refetch()}>
+            {isFetching ? "Retrying…" : "Try again"}
           </button>
         </div>
       )}
@@ -102,6 +107,8 @@ export function BoardPage() {
           canDelete={canDelete}
           onDelete={handleDelete}
           onStatusChange={handleStatusChange}
+          statusPendingId={changeStatus.isPending ? changeStatus.variables?.id : undefined}
+          deletePendingId={deleteEvent.isPending ? deleteEvent.variables : undefined}
         />
       )}
     </main>

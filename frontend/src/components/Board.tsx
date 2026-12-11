@@ -7,9 +7,13 @@ interface BoardProps {
   canDelete: (event: HangoutEvent) => boolean;
   onDelete: (id: number) => void;
   onStatusChange: (id: number, status: EventStatus) => void;
+  statusPendingId?: number;
+  deletePendingId?: number;
 }
 
-export function Board({ events, canDelete, onDelete, onStatusChange }: BoardProps) {
+export function Board({
+  events, canDelete, onDelete, onStatusChange, statusPendingId, deletePendingId,
+}: BoardProps) {
   return (
     <div className="board">
       {STATUS_ORDER.map((status) => {
@@ -27,6 +31,9 @@ export function Board({ events, canDelete, onDelete, onStatusChange }: BoardProp
                   canDelete={canDelete(event)}
                   onDelete={onDelete}
                   onStatusChange={onStatusChange}
+                  statusPending={statusPendingId === event.id}
+                  deletePending={deletePendingId === event.id}
+                  isDeleting={deletePendingId !== undefined}
                 />
               ))}
             </div>

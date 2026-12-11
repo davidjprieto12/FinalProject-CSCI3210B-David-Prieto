@@ -10,6 +10,7 @@ import { STATUS_LABELS } from "../types/status";
 import { displayName } from "../utils/users";
 import { isNotFound } from "../utils/errors";
 import { NotFoundPage } from "../pages/NotFoundPage";   
+import { Spinner } from "../components/Spinner";
 
 export function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -20,14 +21,14 @@ export function EventDetailPage() {
   const rsvp = useRsvp();
   const { user } = useAuth();
 
-  if (isLoading) return <p>Loading…</p>;
+  if (isLoading) return <main id="main-content" tabIndex={-1}><Spinner /></main>;
   if (!Number.isFinite(eventId) || (isError && isNotFound(error))) {
     return <NotFoundPage message="That event doesn't exist." />;
   }
   if (isError || !event) {
     return (
-      <main className="event-detail">
-        <p role="alert">Couldn't load this event.</p>
+      <main className="event-detail" id="main-content" tabIndex={-1}>
+        <p id="event-load-error" role="alert">Couldn't load this event.</p>
         <Link to="/">Back to board</Link>
       </main>
     );
@@ -36,11 +37,11 @@ export function EventDetailPage() {
   const canEdit = board?.my_role === "owner" || event.created_by === user?.id;
 
   return (
-    <main className="event-detail">
+    <main className="event-detail" id="main-content" tabIndex={-1}>
       <Link className="event-detail-back-link" to={`/boards/${event.board}`}>← Back to board</Link>
       <h1>{event.title}</h1>
       {canEdit && <Link className="event-edit-link" to={`/events/${event.id}/edit`}>Edit</Link>}
-      <section className="event-overview" aria-label="Event details">
+      <section className="event-overview" aria-label="Event details" aria-busy={changeStatus.isPending}>
         {event.creator && <p>Created by {displayName(event.creator)}</p>}
         <p>Status: {STATUS_LABELS[event.status]}</p>
         <StatusSelect
@@ -61,6 +62,7 @@ export function EventDetailPage() {
         maxAttendees={event.max_attendees}
         onChange={(response) => rsvp.mutate({ id: event.id, response })}
         disabled={rsvp.isPending}
+        pendingAction={rsvp.isPending ? (rsvp.variables?.response ?? "clear") : null}
       />
       <CommentSection 
       eventId={event.id} 
